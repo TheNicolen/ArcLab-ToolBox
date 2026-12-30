@@ -10,7 +10,7 @@
       "placa": "cualquiera",
       "archivo": "multiplexor.zip",
       "bytes": 1192,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/multiplexor.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/multiplexor.zip",
       "autor": "ArcLab",
       "pasos": "Abre Proyecto.arc y selecciona Multiplexor.dcl. Activa Simular en vivo: con S=0 la salida sigue a A y con S=1 sigue a B. Usa Hoja técnica para revisar la tabla y Generar XPR desde RTL para probar el top con las restricciones."
     },
@@ -23,7 +23,7 @@
       "placa": "cualquiera",
       "archivo": "karnaugh.zip",
       "bytes": 516,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/karnaugh.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/karnaugh.zip",
       "autor": "ArcLab",
       "pasos": "Abre Proyecto.arc y selecciona Karnaugh.bool. Ejecuta la simplificación y comprueba que F vale 1 en los minterms 1, 4, 6, 8, 10 y 11, con A como bit más significativo."
     },
@@ -36,7 +36,7 @@
       "placa": "cualquiera",
       "archivo": "detector-101.zip",
       "bytes": 727,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/detector-101.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/detector-101.zip",
       "autor": "ArcLab",
       "pasos": "Abre Proyecto.arc y selecciona Detector_101.fsm. Revisa la tabla de transiciones: con 10101, la salida se activa en el tercer y quinto bit. Genera el RTL desde la FSM para revisar la implementación."
     },
@@ -49,7 +49,7 @@
       "placa": "cualquiera",
       "archivo": "pipeline.zip",
       "bytes": 837,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/pipeline.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/pipeline.zip",
       "autor": "ArcLab",
       "pasos": "Abre Proyecto.arc y selecciona Pipeline.tim. Sigue d, q1 y q2 en cada flanco ascendente. Desde pipeline.sv puedes generar una traza nueva con los estímulos del taller RTL."
     },
@@ -62,7 +62,7 @@
       "placa": "basys3",
       "archivo": "instrumentos-basys3.zip",
       "bytes": 3064,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/instrumentos-basys3.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/instrumentos-basys3.zip",
       "autor": "ArcLab",
       "pasos": "Abre el XPR en Basys 3 con Sirius. Usa el generador en SW0. Mide JA1 respecto a JA11 y conecta el DAC de 4 bits a JA."
     },
@@ -75,7 +75,7 @@
       "placa": "basys3",
       "archivo": "teclado-vga.zip",
       "bytes": 9609,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/teclado-vga.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/teclado-vga.zip",
       "autor": "ArcLab",
       "pasos": "Abre el XPR en Basys 3, inicia Sirius, abre Monitor VGA y conecta el teclado desde la cinta del simulador."
     },
@@ -88,7 +88,7 @@
       "placa": "nexysVideo",
       "archivo": "nexys-udp.zip",
       "bytes": 4057,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/nexys-udp.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/nexys-udp.zip",
       "autor": "ArcLab",
       "pasos": "Abre el XPR en Nexys Video e inicia Sirius. Abre Ethernet y luego la consola de PowerShell. Envía un datagrama y compara TX y RX."
     },
@@ -101,7 +101,7 @@
       "placa": "nexysVideo",
       "archivo": "nexys-oled.zip",
       "bytes": 5097,
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/untagged-682b9ee82164087a0c74/nexys-oled.zip",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/sistemas-digitales-v1.0.0/nexys-oled.zip",
       "autor": "ArcLab",
       "pasos": "Abre el XPR en Nexys Video e inicia Sirius. Comprueba que cada switch cambia su LED y prueba los pulsadores para cambiar la vista del OLED."
     }
