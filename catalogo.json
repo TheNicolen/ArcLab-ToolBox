@@ -114,30 +114,30 @@
       "formato": "xpr"
     },
     {
-      "id": "certamen-bcd-nor",
-      "titulo": "Certamen 2 · Divisibilidad BCD con NOR",
-      "descripcion": "Problema 1 del certamen del 13 de enero de 2021. Circuito NOR y expresión en el resolvedor.",
+      "id": "divisibilidad-bcd",
+      "titulo": "Divisibilidad BCD con NOR",
+      "descripcion": "Circuito NOR editable y expresión en el resolvedor.",
       "formato": "dcl",
       "tipo": "proyecto",
       "placa": "cualquiera",
-      "version": "1.0.0",
-      "archivo": "certamen-bcd-nor.zip",
-      "bytes": 1680,
-      "pasos": "Abre Proyecto.arc. Activa Simular en vivo y prueba los códigos BCD de 0 a 9.",
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/certamenes-v1.0.0/certamen-bcd-nor.zip"
+      "version": "1.1.0",
+      "archivo": "divisibilidad-bcd.zip",
+      "bytes": 1626,
+      "pasos": "Activa Simular en vivo y prueba los códigos BCD de 0 a 9.",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/ejercicios-digitales-v1.1.0/divisibilidad-bcd.zip"
     },
     {
-      "id": "certamen-mealy",
-      "titulo": "Certamen 3 · Detector secuencial Mealy",
-      "descripcion": "Problema 1 del certamen del 7 de diciembre de 2022. FSM editable, codificación binaria y RTL minimizado.",
+      "id": "detector-mealy",
+      "titulo": "Detector secuencial Mealy",
+      "descripcion": "Máquina de estados, tabla binaria y ecuaciones en documentos separados.",
       "formato": "fsm",
       "tipo": "proyecto",
       "placa": "cualquiera",
-      "version": "1.0.0",
-      "archivo": "certamen-mealy.zip",
-      "bytes": 2114,
-      "pasos": "Abre Proyecto.arc. Consulta la tabla de transiciones y las ecuaciones en el archivo SystemVerilog.",
-      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/certamenes-v1.0.0/certamen-mealy.zip"
+      "version": "1.1.0",
+      "archivo": "detector-mealy.zip",
+      "bytes": 2520,
+      "pasos": "Abre Detector_Mealy.fsm y continúa con tabla_binaria.sv y detector_mealy.sv.",
+      "url": "https://github.com/TheNicolen/ArcLab-ToolBox/releases/download/ejercicios-digitales-v1.1.0/detector-mealy.zip"
     }
   ]
 }
