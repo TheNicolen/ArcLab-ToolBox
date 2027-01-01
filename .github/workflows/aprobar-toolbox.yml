@@ -1,0 +1,185 @@
+name: Aprobar solicitud de ToolBox
+on:
+  workflow_dispatch:
+    inputs:
+      solicitud:
+        description: Número de la solicitud
+        required: true
+        type: string
+      zip:
+        description: URL del ZIP revisado (adjunto de GitHub o release de ToolBox)
+        required: true
+        type: string
+      tipo:
+        description: Tipo
+        required: true
+        type: choice
+        options: [proyecto, mod, rtl, plantilla]
+      placa:
+        description: Placa
+        required: true
+        type: choice
+        options: [cualquiera, basys3, nexysVideo]
+      formato:
+        description: Formato principal
+        required: true
+        type: choice
+        options: [arc, dcl, fsm, bool, tim, sv, xdc, xpr, zip]
+      version:
+        description: Versión
+        default: '1.0.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: catalogo-toolbox
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.repository == 'TheNicolen/ArcLab-ToolBox'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOLICITUD: ${{ inputs.solicitud }}
+          ZIP_URL: ${{ inputs.zip }}
+          TIPO: ${{ inputs.tipo }}
+          PLACA: ${{ inputs.placa }}
+          FORMATO: ${{ inputs.formato }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import base64, io, json, os, re, stat, subprocess, tempfile, zipfile
+          from pathlib import Path, PurePosixPath
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, build_opener
+
+          repo = "TheNicolen/ArcLab-ToolBox"
+          limite = 10 * 1024 * 1024
+          hosts = {"github.com", "release-assets.githubusercontent.com",
+                   "objects.githubusercontent.com", "private-user-images.githubusercontent.com",
+                   "github-production-user-asset-6210df.s3.amazonaws.com"}
+
+          def gh(*args, entrada=None, comprobar=True):
+              return subprocess.run(["gh", *args], input=entrada, text=True,
+                                    check=comprobar, stdout=subprocess.PIPE)
+
+          def api(ruta, metodo="GET", cuerpo=None):
+              args = ["api", f"repos/{repo}/{ruta}", "--method", metodo]
+              if cuerpo is not None:
+                  args += ["--input", "-"]
+              return json.loads(gh(*args, entrada=json.dumps(cuerpo) if cuerpo is not None else None).stdout)
+
+          def validar_url(url):
+              p = urlsplit(url)
+              if p.scheme != "https" or p.hostname not in hosts or p.username is not None or p.port is not None:
+                  raise ValueError("Origen de descarga no admitido.")
+              return p
+
+          class RedireccionGitHub(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  validar_url(newurl)
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          def validar_zip(url, formato):
+              p = validar_url(url)
+              if p.hostname != "github.com" or not p.path.startswith(
+                  ("/user-attachments/files/", f"/{repo}/releases/download/")
+              ):
+                  raise ValueError("Usa un adjunto de GitHub o un release de ToolBox.")
+              with build_opener(RedireccionGitHub()).open(url, timeout=20) as respuesta:
+                  datos = respuesta.read(limite + 1)
+              if len(datos) > limite:
+                  raise ValueError("El ZIP supera 10 MiB.")
+              with zipfile.ZipFile(io.BytesIO(datos)) as archivo:
+                  entradas = archivo.infolist()
+                  if len(entradas) > 1000 or sum(e.file_size for e in entradas) > 64 * 1024 * 1024:
+                      raise ValueError("El ZIP supera el límite de contenido extraído.")
+                  rutas, extensiones = set(), set()
+                  for e in entradas:
+                      ruta = PurePosixPath(e.filename)
+                      clave = str(ruta).casefold()
+                      if (ruta.is_absolute() or ".." in ruta.parts or chr(92) in e.filename
+                              or ":" in e.filename or clave in rutas or e.flag_bits & 1
+                              or stat.S_ISLNK(e.external_attr >> 16)):
+                          raise ValueError("El ZIP contiene una entrada no admitida.")
+                      rutas.add(clave)
+                      if not e.is_dir():
+                          extensiones.add(ruta.suffix.lower().removeprefix("."))
+                  if not extensiones or (formato != "zip" and formato not in extensiones):
+                      raise ValueError("El ZIP no contiene el formato principal seleccionado.")
+                  if archivo.testzip() is not None:
+                      raise ValueError("El ZIP está dañado.")
+              return datos
+
+          numero = os.environ["SOLICITUD"].strip()
+          if not re.fullmatch(r"[1-9][0-9]{0,9}", numero):
+              raise ValueError("Número de solicitud no válido.")
+          solicitud = api(f"issues/{numero}")
+          if (solicitud["state"] != "open" or not solicitud["title"].startswith("ToolBox: ")
+                  or "pull_request" in solicitud):
+              raise ValueError("Selecciona una solicitud abierta de ToolBox.")
+          titulo = solicitud["title"][len("ToolBox: "):].strip()
+          if not titulo:
+              raise ValueError("Falta el título del recurso.")
+
+          archivo_catalogo = api("contents/catalogo.json?ref=main")
+          catalogo = json.loads(base64.b64decode(archivo_catalogo["content"]))
+          if catalogo["esquema"] != 1 or not isinstance(catalogo["recursos"], list):
+              raise ValueError("El catálogo tiene un formato incompatible.")
+          recursos = catalogo["recursos"]
+          recurso_id = f"solicitud-{numero}"
+          url = os.environ["ZIP_URL"].strip()
+          tipo, placa, formato, version = (os.environ[k] for k in ("TIPO", "PLACA", "FORMATO", "VERSION"))
+          if (tipo not in {"proyecto", "mod", "rtl", "plantilla"}
+                  or placa not in {"cualquiera", "basys3", "nexysVideo"}
+                  or formato not in {"arc", "dcl", "fsm", "bool", "tim", "sv", "xdc", "xpr", "zip"}
+                  or not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", version)):
+              raise ValueError("Tipo, placa, formato o versión no admitidos.")
+          anterior = next((r for r in recursos if r["id"] == recurso_id or r["url"] == url), None)
+
+          if anterior:
+              destino = anterior["url"]
+          else:
+              datos = validar_zip(url, formato)
+              paquete = f"{recurso_id}.zip"
+              destino = f"https://github.com/{repo}/releases/download/{recurso_id}/{paquete}"
+              lineas = (solicitud.get("body") or "").splitlines()
+              try:
+                  indice = lineas.index("### Descripción")
+                  resumen = next((linea.strip() for linea in lineas[indice + 1:] if linea.strip()), titulo)
+              except ValueError:
+                  resumen = titulo
+              recursos.append({
+                  "id": recurso_id, "titulo": titulo[:120], "descripcion": resumen[:240],
+                  "autor": solicitud["user"]["login"], "version": version,
+                  "tipo": tipo, "placa": placa, "formato": formato, "archivo": paquete,
+                  "bytes": len(datos), "url": destino,
+              })
+              contenido = json.dumps(catalogo, ensure_ascii=False, indent=2).encode() + bytes([10])
+              if len(contenido) > 512 * 1024:
+                  raise ValueError("El catálogo supera el límite admitido por ArcLab.")
+              if gh("release", "view", recurso_id, "--repo", repo, comprobar=False).returncode:
+                  gh("release", "create", recurso_id, "--repo", repo, "--target", "main",
+                     "--title", f"ToolBox · solicitud #{numero}", "--notes", f"Paquete revisado en la solicitud #{numero}.")
+              with tempfile.TemporaryDirectory() as temporal:
+                  ruta = Path(temporal) / paquete
+                  ruta.write_bytes(datos)
+                  gh("release", "upload", recurso_id, str(ruta), "--repo", repo, "--clobber")
+              api("contents/catalogo.json", "PUT", {
+                  "message": f"Publicar recurso ToolBox #{numero}", "branch": "main",
+                  "sha": archivo_catalogo["sha"], "content": base64.b64encode(contenido).decode(),
+              })
+
+          api(f"issues/{numero}/comments", "POST", {
+              "body": f"Solicitud aprobada. [Paquete disponible en ToolBox]({destino}).",
+          })
+          api(f"issues/{numero}", "PATCH", {"state": "closed", "state_reason": "completed"})
+          PY
